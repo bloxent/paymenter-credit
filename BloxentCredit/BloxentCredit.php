@@ -29,7 +29,7 @@ use Paymenter\Extensions\Others\BloxentCredit\Models\Move;
 #[ExtensionMeta(
     name: 'Credit',
     description: 'A wallet for your customers: history, bonus for topping up, gift cards and points.',
-    version: '1.0.0',
+    version: '1.0.1',
     author: 'Bloxent by Zrzur',
     url: 'https://github.com/bloxent/paymenter-credit',
     icon: 'data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAxMjggMTI4IiBmaWxsPSJub25lIj48cGF0aCBkPSJNMjIgMzRMODQgMTRhOCA4IDAgMCAxIDEwIDZMOTggMzZIMjJaIiBmaWxsPSIjRjJBQjYyIi8+PHJlY3QgeD0iMTAiIHk9IjM0IiB3aWR0aD0iMTA0IiBoZWlnaHQ9Ijc4IiByeD0iMTYiIGZpbGw9IiM4RTg3RTAiLz48cmVjdCB4PSI3MiIgeT0iNTgiIHdpZHRoPSI1MCIgaGVpZ2h0PSIzMCIgcng9IjEzIiBmaWxsPSIjNTc1MTk5Ii8+PGNpcmNsZSBjeD0iODkiIGN5PSI3MyIgcj0iNyIgZmlsbD0iI0YyQUI2MiIvPjwvc3ZnPg==',
