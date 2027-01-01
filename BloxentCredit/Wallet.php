@@ -16,8 +16,8 @@ use Paymenter\Extensions\Others\BloxentCredit\Models\Move;
  */
 class Wallet
 {
-    /** @var array{points: array<string, float>, worth: array<string, float>, welcome: array<string, float>, least: int, low: int, cards: list<int>} */
-    public static array $settings = ['points' => [], 'worth' => [], 'welcome' => [], 'least' => 100, 'low' => 5, 'cards' => []];
+    /** @var array{points: array<string, float>, worth: array<string, float>, welcome: array<string, float>, least: int, low: int, cards: list<int>, presents: array<string, float>, pots: bool} */
+    public static array $settings = ['points' => [], 'worth' => [], 'welcome' => [], 'least' => 100, 'low' => 5, 'cards' => [], 'presents' => [], 'pots' => false];
 
     /** Why credit changes right now, when it is us who change it. */
     private static ?array $why = null;
@@ -78,6 +78,18 @@ class Wallet
 
             return true;
         });
+    }
+
+    /** A line in the history without money: what a code gave. */
+    public static function mark(User $user, string $kind, string $once, string $note): void
+    {
+        Move::create(['user_id' => $user->id, 'kind' => $kind, 'once' => $once, 'note' => mb_substr($note, 0, 250), 'by' => self::by($user->id)]);
+    }
+
+    /** "$12.00" */
+    public static function say(float $amount, string $currency): string
+    {
+        return (string) new \App\Classes\Price(['price' => $amount, 'currency' => \App\Models\Currency::find($currency)]);
     }
 
     public static function pointsOf(User $user): int

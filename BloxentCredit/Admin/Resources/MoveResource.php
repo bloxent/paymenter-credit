@@ -22,6 +22,8 @@ class MoveResource extends Resource
 
     protected static ?string $pluralModelLabel = 'history';
 
+    protected static ?int $navigationSort = 6;
+
     protected static ?string $slug = 'bloxent-credit-history';
 
     public static function table(Table $table): Table

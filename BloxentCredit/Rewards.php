@@ -30,6 +30,8 @@ class Rewards
         $rate = Wallet::$settings['points'][$invoice->currency_code] ?? 0;
         Wallet::points($invoice->user, (int) floor(self::money($invoice) * $rate + 1e-6), 'earned', "earned:$invoice->id", $invoice->id);
         self::cards($invoice);
+        Presents::paid($invoice);
+        Pots::paid($invoice);
     }
 
     /** What came in as real money and stayed. */
@@ -82,9 +84,11 @@ class Rewards
             $there = (float) ($invoice->user->credits()->where('currency_code', $invoice->currency_code)->lockForUpdate()->value('amount') ?? 0);
             Wallet::add($invoice->user, $invoice->currency_code, -min($there, max(0, $bonus)), 'refunded', null, $invoice->id);
             if ($gone > 0.999) {
+                // Gift cards and presents alike: both were made for an item of this invoice.
                 Card::whereIn('invoice_item_id', $invoice->items->pluck('id'))->where('used', 0)->update(['is_active' => false]);
             }
         });
+        Pots::refunded($invoice, $gone);
     }
 
     public static function welcome(User $user): void

@@ -1,7 +1,14 @@
 @use('App\Classes\Price')
 <div class="bx bx-page">
     @include('bxcredit::kit')
+    @include('bxcredit::parts')
     <h1 class="bx-title">{{ __('bxcredit::t.wallet') }}</h1>
+    @if (count($places) > 1)
+        <nav class="bxc-places" aria-label="{{ __('bxcredit::t.wallet') }}">@foreach ($places as $one) <button type="button" wire:key="place-{{ $one }}" wire:click="go('{{ $one }}')" @if ($at === $one) aria-current="page" @endif>{{ __('bxcredit::w.at_'.($one ?: 'wallet')) }}</button> @endforeach</nav>
+    @endif
+    @if ($at === 'give') @livewire('bxcredit.give', key('give'))
+    @elseif ($at === 'together') @livewire('bxcredit.together', key('together'))
+    @else
     <div class="bx-two" style="--bx-side: 24rem">
         <div class="bx-stack">
             <section class="bx-box bx-row is-apart">
@@ -16,8 +23,8 @@
                 <ul class="bx-list">
                     @foreach ($moves as $one)
                         <li class="bx-row is-apart" style="flex-wrap: nowrap" wire:key="move-{{ $one->id }}">
-                            <div class="min-w-0"><p>{{ __('bxcredit::t.kind_'.$one->kind) }}@if ($one->invoice) <a class="bx-link" href="{{ route('invoices.show', $one->invoice) }}" wire:navigate><bdi>{{ $one->invoice->number ? '#'.$one->invoice->number : '#'.$one->invoice->id }}</bdi></a> @endif</p><time class="bx-quiet" datetime="{{ $one->created_at->toIso8601String() }}">{{ $one->created_at->isoFormat('LL') }}</time></div>
-                            <p style="flex: none; font-weight: 600; font-variant-numeric: tabular-nums"><bdi>{{ $one->currency_code ? $one->said() : __('bxcredit::t.n_points', ['n' => $one->said()]) }}</bdi></p>
+                            <div class="min-w-0"><p>{{ __((in_array($one->kind, ['time', 'size', 'service', 'pot', 'pot_back'], true) ? 'bxcredit::w.kind_' : 'bxcredit::t.kind_').$one->kind) }}@if ($one->note && in_array($one->kind, ['time', 'size', 'service', 'pot', 'pot_back'], true)): <bdi>{{ $one->note }}</bdi>@endif@if ($one->invoice) <a class="bx-link" href="{{ route('invoices.show', $one->invoice) }}" wire:navigate><bdi>{{ $one->invoice->number ? '#'.$one->invoice->number : '#'.$one->invoice->id }}</bdi></a> @endif</p><time class="bx-quiet" datetime="{{ $one->created_at->toIso8601String() }}">{{ $one->created_at->isoFormat('LL') }}</time></div>
+                            <p style="flex: none; font-weight: 600; font-variant-numeric: tabular-nums"><bdi>{{ $one->currency_code || ! $one->points ? $one->said() : __('bxcredit::t.n_points', ['n' => $one->said()]) }}</bdi></p>
                         </li>
                     @endforeach
                 </ul>
@@ -29,6 +36,9 @@
             <form class="bx-box bx-stack" wire:submit="redeem">
                 <h2 class="bx-head">{{ __('bxcredit::t.have_card') }}</h2>
                 <x-form.input name="code" :label="__('bxcredit::t.code')" wire:model="code" autocomplete="off" dir="ltr" maxlength="60" />
+                @if ($asks && $fits->isNotEmpty())
+                    <x-form.select name="service" :label="__('bxcredit::w.for_which')" wire:model="service"><option value="">{{ __('bxcredit::w.choose') }}</option>@foreach ($fits as $fit) <option value="{{ $fit->id }}">{{ $fit->label }} ({{ $fit->expires_at->isoFormat('LL') }})</option> @endforeach</x-form.select>
+                @endif
                 <div class="bx-fit"><x-button.primary type="submit" wire:loading.attr="disabled">{{ __('bxcredit::t.redeem') }}</x-button.primary></div>
             </form>
             @if ($collects || $mine)
@@ -61,4 +71,5 @@
             @endif
         </div>
     </div>
+    @endif
 </div>

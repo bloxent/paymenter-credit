@@ -31,6 +31,8 @@ class BonusResource extends Resource
 
     protected static ?string $navigationLabel = 'Bonus';
 
+    protected static ?int $navigationSort = 3;
+
     protected static ?string $slug = 'bloxent-credit-bonus';
 
     public static function form(Schema $schema): Schema

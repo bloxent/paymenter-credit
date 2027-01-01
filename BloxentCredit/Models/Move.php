@@ -11,7 +11,7 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
 /** One line of the history: credit, points or both. */
 class Move extends Model
 {
-    public const array KINDS = ['top_up' => 'Topped up', 'used' => 'Used for an invoice', 'bonus' => 'Bonus', 'card' => 'Gift card', 'earned' => 'Points for a payment', 'changed' => 'Points changed into credit', 'refunded' => 'Taken back after a refund', 'welcome' => 'Welcome', 'by_hand' => 'By hand'];
+    public const array KINDS = ['top_up' => 'Topped up', 'used' => 'Used for an invoice', 'bonus' => 'Bonus', 'card' => 'Gift card', 'earned' => 'Points for a payment', 'changed' => 'Points changed into credit', 'refunded' => 'Taken back after a refund', 'welcome' => 'Welcome', 'by_hand' => 'By hand', 'time' => 'More time from a code', 'size' => 'Larger product from a code', 'service' => 'Product from a code', 'pot' => 'From people who help', 'pot_back' => 'Taken back, it was refunded'];
 
     public const null UPDATED_AT = null;
 
@@ -41,9 +41,12 @@ class Move extends Model
         return $this->belongsTo(Invoice::class);
     }
 
-    /** "+ $5.00" or "- 200" points */
+    /** "+ $5.00" or "- 200" points, nothing for a code without money */
     public function said(): string
     {
+        if (! $this->currency_code && ! $this->points) {
+            return '';
+        }
         $value = $this->currency_code ? (float) $this->amount : (int) $this->points;
         $text = $this->currency_code ? (string) new \App\Classes\Price(['price' => abs($value), 'currency' => $this->currency]) : number_format(abs($value));
 
